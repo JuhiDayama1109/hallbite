@@ -21,7 +21,9 @@ const weekIds=()=>[...new Set(DAYS.flatMap(d=>MEALS.flatMap(m=>db.week[d][m])))]
 const rated=()=>weekIds().filter(count).map(dish);
 const best=()=>rated().sort((a,b)=>avg(b.id)-avg(a.id)||count(b.id)-count(a.id));
 const popular=()=>rated().sort((a,b)=>count(b.id)-count(a.id)||avg(b.id)-avg(a.id));
-const src=d=>d.img||'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><text x="50" y="42" font-size="36" text-anchor="middle">${d.icon||'🍽️'}</text></svg>`);
+const src=d=>d.img||'images/'+d.name.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')+'.jpg';
+const emoji=d=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><text x="50" y="42" font-size="36" text-anchor="middle">${d.icon||'🍽️'}</text></svg>`);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const d=db.dishes.find(x=>t.getAttribute('src')===src(x));if(d)t.src=emoji(d)},true);
 const opts=(a,sel)=>a.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
 const bar=(label,n,total)=>`<div>${esc(label)}: ${n}<div class="bar"><i style="width:${total?n/total*100:0}%"></i></div></div>`;
 const tally=p=>p.options.map(o=>[o,Object.values(p.votes).filter(v=>v===o).length]);
